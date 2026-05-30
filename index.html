@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rahim Fire Reels</title>
+</head>
+<body style="text-align: center; background: #000; color: #fff; padding: 50px; font-family: sans-serif;">
+    <h1>Rahim Fire Reels</h1>
+    <input type="file" id="videoFile" accept="video/*">
+    <br><br>
+    <button onclick="processVideo()" style="padding: 15px 30px; font-size: 18px; background: #ff4500; color: white; border: none; border-radius: 10px;">Generate Reel</button>
+    <p id="status"></p>
+    <div id="result"></div>
+
+    <script>
+        async function processVideo() {
+            const file = document.getElementById('videoFile').files[0];
+            const status = document.getElementById('status');
+            const resultDiv = document.getElementById('result');
+            
+            if (!file) return alert("দয়া করে একটি ভিডিও সিলেক্ট করুন");
+
+            status.innerText = "আপলোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...";
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // ১. ফাইল আপলোড
+            const uploadRes = await fetch('https://api.creatomate.com/v1/assets', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer 0590a9dd418e434eb83d1c955e83bedaf8db59e55e6393d57d3d4f8c130fa2857276621dd0d029b1fcd19343ad241952' },
+                body: formData
+            });
+            const asset = await uploadRes.json();
+
+            // ২. রেন্ডারিং শুরু
+            status.innerText = "এডিটিং চলছে... এটি কয়েক সেকেন্ড সময় নিতে পারে।";
+            const renderRes = await fetch('https://api.creatomate.com/v1/renders', {
+                method: 'POST',
+                headers: { 
+                    'Authorization': 'Bearer 0590a9dd418e434eb83d1c955e83bedaf8db59e55e6393d57d3d4f8c130fa2857276621dd0d029b1fcd19343ad241952',
+                    'Content-Type': 'application/json' 
+                },
+                body: JSON.stringify({
+                    template_id: 'ca86c50d-3ebb-440a-b9c7-879fe7b12448',
+                    modifications: { "source": asset.url }
+                })
+            });
+            const render = await renderRes.json();
+
+            // ৩. ভিডিও লিঙ্ক দেখানো
+            status.innerText = "আপনার ভিডিও তৈরি হয়ে গেছে!";
+            resultDiv.innerHTML = `<br><a href="${render.url}" target="_blank" style="color: #ff4500; font-size: 20px; font-weight: bold;">এখানে ক্লিক করে ভিডিওটি দেখুন বা ডাউনলোড করুন</a>`;
+        }
+    </script>
+</body>
+</html>
